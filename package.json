@@ -1,0 +1,118 @@
+{
+  "name": "AnyaBotV3",
+  "version": "3.1.0",
+  "description": "Anya V3 \u2014 Modular multi-platform bot framework with plugin store, AI, arcade, and media tools",
+  "type": "module",
+  "main": "index.js",
+  "imports": {
+    "#core/*": "./core/*",
+    "#services/*": "./services/*",
+    "#wa/*": "./wa/*",
+    "#tg/*": "./tg/*",
+    "#plugins/*": "./plugins/*"
+  },
+  "minRAM": "1GB",
+  "minROM": "8GB",
+  "minCPU": "v1 Core",
+  "minNodejs": "v20.x.x",
+  "minNPM": "v10.x.x",
+  "author": "PikaBotz",
+  "license": "MIT",
+  "homepage": "https://github.com/PikaBotz/AnyaBotV3",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PikaBotz/AnyaBotV3.git"
+  },
+  "bugs": {
+    "url": "https://github.com/PikaBotz/AnyaBotV3/issues"
+  },
+  "keywords": [
+    "whatsapp",
+    "bot",
+    "baileys",
+    "automation",
+    "chatbot",
+    "ai-bot",
+    "nodejs"
+  ],
+  "engines": {
+    "node": ">=20.0.0 <26.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "preinstall": "node -e \"const major=Number(process.versions.node.split('.')[0]);if(major<20||major>=26){const message='Unsupported Node.js '+process.versions.node+'. This bot supports Node.js 20.x through 25.x.';if(global.logIt?.error)global.logIt.error(message);else console.error(message);process.exit(1)}\"",
+    "start": "node index.js",
+    "dashboard": "node dashboard/server.js",
+    "dev": "node --watch index.js",
+    "check": "node -e \"import('node:fs').then(async fs=>{const cp=await import('node:child_process');const p=await import('node:path');const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>['node_modules','.git','data','python_runtime','externalPlugins'].includes(e.name)?[]:e.isDirectory()?walk(p.join(d,e.name)):e.name.endsWith('.js')?[p.join(d,e.name)]:[]);for(const f of walk('.'))cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'});})\" && npm run check:imports && npm run check:duplicates && npm run check:premium",
+    "clean": "rm -rf node_modules python_runtime package-lock.json",
+    "reinstall": "npm run clean && npm install",
+    "update": "npm update",
+    "check:imports": "node scripts/check-imports.js",
+    "check:duplicates": "node scripts/check-duplicates.js",
+    "check:unused": "node scripts/check-unused.js",
+    "check:commands": "node scripts/snapshot-commands.js",
+    "check:resources": "node scripts/test-resources.js",
+    "bench": "node scripts/bench.js",
+    "check:db": "node scripts/test-write-shield.js",
+    "check:plugins": "node scripts/test-external-plugins.js",
+    "check:premium": "node scripts/check-premium.js",
+    "check:premium:unit": "node scripts/test-premium.js",
+    "build:release": "node scripts/build-release.js",
+    "build:stats": "node scripts/generate-repo-stats.js"
+  },
+  "dependencies": {
+    "@adiwajshing/keyed-db": "latest",
+    "@google/generative-ai": "latest",
+    "@hapi/boom": "latest",
+    "@mistralai/mistralai": "latest",
+    "@napi-rs/canvas": "latest",
+    "@pikabotz/media-compressor": "latest",
+    "@queenanya/baileys": "^9.7.2",
+    "adm-zip": "latest",
+    "awesome-phonenumber": "^2.64.0",
+    "chalk": "5.4.1",
+    "dotenv": "latest",
+    "emoji-db": "latest",
+    "express": "latest",
+    "ffmpeg-static": "latest",
+    "file-type": "20.5.0",
+    "fluent-ffmpeg": "latest",
+    "fontkit": "latest",
+    "form-data": "latest",
+    "gifencoder": "latest",
+    "mongodb": "latest",
+    "mssql": "12.3.1",
+    "mysql2": "latest",
+    "node-cache": "latest",
+    "node-notifier": "^10.0.1",
+    "node-webpmux": "latest",
+    "nodemailer": "latest",
+    "onnxruntime-node": "latest",
+    "pg": "latest",
+    "pino": "latest",
+    "qrcode": "latest",
+    "sharp": "^0.33.5",
+    "sql.js": "1.14.2",
+    "tar": "latest",
+    "telegraf": "^4.16.3",
+    "wa-sticker-formatter": "latest",
+    "ytdl-core": "^4.11.5"
+  },
+  "optionalDependencies": {
+    "@img/sharp-linux-arm64": "^0.33.5"
+  },
+  "overrides": {
+    "canvas": "$@napi-rs/canvas",
+    "better-sqlite3": "npm:sql.js@1.14.2",
+    "sharp": "$sharp"
+  },
+  "allowScripts": {
+    "@queenanya/baileys": true,
+    "onnxruntime-node": true,
+    "sharp": true,
+    "ffmpeg-static": true,
+    "canvas": true,
+    "protobufjs": true
+  }
+}

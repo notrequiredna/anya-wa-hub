@@ -1,0 +1,11 @@
+node_modules/
+runtime/
+tunnel.log
+.env
+*.local
+.DS_Store
+bot/data/
+
+__pycache__/
+*.pyc
+

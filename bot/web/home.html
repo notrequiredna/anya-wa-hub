@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍁 ANYEN 🍁</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            user-select: none; /* Prevents text selection during drag on mobile */
+        }
+
+        body {
+            background-color: #050505;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            perspective: 1000px;
+            position: relative;
+        }
+
+        /* Reactive Liquid Background Container */
+        .liquid-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1; /* Below the card, above the base black */
+            overflow: hidden;
+            background: #000;
+        }
+
+        .blob {
+            position: absolute;
+            filter: blur(100px);
+            opacity: 0.6;
+            border-radius: 50%;
+            /* Will be animated by JS */
+            transition: transform 0.2s ease-out; 
+            pointer-events: none; /* Don't block interaction with the container */
+        }
+
+        .blob-1 {
+            width: 700px;
+            height: 700px;
+            background: #ff007f;
+            top: -100px;
+            left: -100px;
+        }
+
+        .blob-2 {
+            width: 800px;
+            height: 800px;
+            background: #4a00e0;
+            bottom: -200px;
+            right: -100px;
+        }
+
+        .blob-3 {
+            width: 500px;
+            height: 500px;
+            background: #00d2ff;
+            top: 30%;
+            left: 40%;
+        }
+
+        /* Glassmorphism Card */
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 28px;
+            padding: 60px 40px;
+            text-align: center;
+            color: #ffffff;
+            width: 90%;
+            max-width: 420px;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6);
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease-out;
+            z-index: 10; /* Always on top */
+            position: relative;
+        }
+
+        .profile-wrapper {
+            position: relative;
+            width: 160px;
+            height: 160px;
+            margin: 0 auto 30px auto;
+            transform: translateZ(50px); /* 3D depth */
+        }
+
+        /* Neon Glow Effect under profile picture */
+        .profile-wrapper::before {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff007f, #4a00e0, #00d2ff);
+            z-index: -1;
+            filter: blur(15px);
+            opacity: 0.8;
+        }
+
+        .bot-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid rgba(255, 255, 255, 0.15);
+            background-color: #111;
+        }
+
+        .bot-name {
+            font-size: 2.3rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+            transform: translateZ(60px); /* Highest depth */
+            background: linear-gradient(to right, #fff, #cccccc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .bot-desc {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.8);
+            transform: translateZ(30px);
+            font-weight: 400;
+        }
+
+        /* Mobile specific adjustments */
+        @media (max-width: 480px) {
+            .card {
+                padding: 40px 25px;
+            }
+            .bot-name {
+                font-size: 1.9rem;
+            }
+            .bot-desc {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="liquid-container" id="bgContainer">
+        <div class="blob blob-1" id="blob1"></div>
+        <div class="blob blob-2" id="blob2"></div>
+        <div class="blob blob-3" id="blob3"></div>
+    </div>
+
+    <div class="card" id="botCard">
+        <div class="profile-wrapper">
+            <img src="https://pub-2c2f7c46a4c74717832bc2cfc7db04b7.r2.dev/assets/LOGO.jpg" alt="ANYEN Bot Avatar" class="bot-img" onerror="this.style.display='none'">
+        </div>
+        
+        <h1 class="bot-name">🍁 ANYEN 🍁</h1>
+        
+        <p class="bot-desc">
+            🍁 ANYEN 🍁 — Autonomous Multi-Platform Bot • Powered by AScloud
+        </p>
+    </div>
+
+    <script>
+        const card = document.getElementById('botCard');
+        const blob1 = document.getElementById('blob1');
+        const blob2 = document.getElementById('blob2');
+        const blob3 = document.getElementById('blob3');
+
+        // Function to handle movement interactions (cursor or touch)
+        function handleInteraction(x, y) {
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            
+            const centerX = windowWidth / 2;
+            const centerY = windowHeight / 2;
+
+            // --- 1. Card 3D Tilt Logic ---
+            // Rotate card based on distance from center
+            const tiltX = (centerY - y) / 20; 
+            const tiltY = (x - centerX) / 20; 
+            
+            card.style.transition = 'none'; // Smooth out jitter
+            card.style.transform = `rotateY(${tiltY}deg) rotateX(${tiltX}deg)`;
+
+            // --- 2. Liquid Background Reactive Logic ---
+            // How much the blobs move relative to cursor.
+            // Different multipliers create depth.
+            const moveX = (x - centerX) / 30;
+            const moveY = (y - centerY) / 30;
+
+            // Blob 1 (Front-most liquid) - Moves opposite direction softly
+            blob1.style.transform = `translate(${moveX * -0.5}px, ${moveY * -0.5}px)`;
+            
+            // Blob 2 (Mid liquid) - Moves the most
+            blob2.style.transform = `translate(${moveX * 1.5}px, ${moveY * 1.5}px)`;
+            
+            // Blob 3 (Back liquid) - Moves slightly in the same direction
+            blob3.style.transform = `translate(${moveX * 0.2}px, ${moveY * 0.2}px)`;
+        }
+
+        // Function to reset positions when interaction stops
+        function resetPositions() {
+            card.style.transition = 'transform 0.5s ease-out';
+            card.style.transform = `rotateY(0deg) rotateX(0deg)`;
+
+            const blobs = [blob1, blob2, blob3];
+            blobs.forEach(blob => {
+                blob.style.transition = 'transform 0.5s ease-out';
+                blob.style.transform = 'translate(0px, 0px)';
+            });
+        }
+
+        // --- Event Listeners ---
+
+        // Desktop (Mouse)
+        document.addEventListener('mousemove', (e) => {
+            handleInteraction(e.clientX, e.clientY);
+        });
+
+        document.addEventListener('mouseleave', () => {
+            resetPositions();
+        });
+
+        // Clear smooth transition once mouse re-enters
+        document.addEventListener('mouseenter', () => {
+             card.style.transition = 'none';
+        });
+
+        // Mobile (Touch)
+        document.addEventListener('touchmove', (e) => {
+            // Prevent scrolling page while dragging over card/background
+            if (e.touches && e.touches[0]) {
+                handleInteraction(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: false }); // Need false to enable preventDefault in some contexts
+
+        document.addEventListener('touchend', () => {
+            resetPositions();
+        });
+
+    </script>
+
+</body>
+</html>

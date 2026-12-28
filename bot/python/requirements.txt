@@ -1,0 +1,10 @@
+# PyTorch (torch) is installed automatically by index.js / Dockerfile based on
+# PYTHON_TORCH_DEVICE (auto | cpu | cuda) so CPU-only hosts don't download ~5 GB of CUDA libs.
+# Manual install:
+#   CPU : pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch
+#   CUDA: pip install --no-cache-dir torch
+transformers
+pillow
+opencv-python-headless
+requests
+beautifulsoup4
